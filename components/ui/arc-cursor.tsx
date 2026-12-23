@@ -19,11 +19,14 @@ export function ArcCursor() {
         let raf = 0, inside = false
 
         const resize = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2)
+            const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 768 ? 1 : 1.5) // soft glows don't need retina density
             canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         }
-        const onMove = (e: PointerEvent) => { inside = true; trail.push({ x: e.clientX, y: e.clientY, t: performance.now() }) }
+        const onMove = (e: PointerEvent) => {
+            inside = true; trail.push({ x: e.clientX, y: e.clientY, t: performance.now() })
+            if (!raf) raf = requestAnimationFrame(loop)
+        }
         const onLeave = () => { inside = false; trail.length = 0 }
 
         // one jagged bolt between two points, offsets perpendicular to the segment
@@ -73,14 +76,13 @@ export function ArcCursor() {
                 ctx.fillStyle = "#fff"; ctx.shadowBlur = 14
                 ctx.fill()
             }
-            raf = requestAnimationFrame(loop)
+            raf = inside ? requestAnimationFrame(loop) : 0 // sleep until the pointer comes back
         }
 
         resize()
         addEventListener("resize", resize)
         addEventListener("pointermove", onMove)
         document.documentElement.addEventListener("pointerleave", onLeave)
-        raf = requestAnimationFrame(loop)
         return () => {
             cancelAnimationFrame(raf)
             removeEventListener("resize", resize)

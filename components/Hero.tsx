@@ -2,9 +2,9 @@
 
 import { SplineScene } from "@/components/ui/spline";
 import { Spotlight } from "@/components/ui/spotlight"
-import { Starfield } from "@/components/ui/starfield"
 import { Magnetic } from "@/components/ui/magnetic"
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Application } from "@splinetool/runtime";
 import { ArrowRight, Bot } from "lucide-react"; // Requires: npm install lucide-react
 
 // The Spline robot is several MB: skip it on phones and tablets, and on desktops
@@ -31,12 +31,25 @@ export function Hero() {
     const [woken, setWoken] = useState(false)
     // hidden until the scene has loaded and been zoomed, so it never flashes at the wrong size
     const [robotReady, setRobotReady] = useState(false)
+    // the 3D scene renders every frame: pause it while the hero is off screen
+    const sectionRef = useRef<HTMLElement>(null)
+    const robotApp = useRef<Application | null>(null)
+    const heroVisible = useRef(true)
+    useEffect(() => {
+        const io = new IntersectionObserver(([e]) => {
+            heroVisible.current = e.isIntersecting
+            if (!robotApp.current) return
+            if (e.isIntersecting) robotApp.current.play()
+            else robotApp.current.stop()
+        })
+        io.observe(sectionRef.current!)
+        return () => io.disconnect()
+    }, [])
     const showRobot = autoRobot || woken
     return (
-        <section id="top" className="w-full min-h-[100dvh] lg:h-screen lg:min-h-[760px] bg-black/[0.96] relative overflow-hidden flex flex-col lg:flex-row items-center justify-center">
-            {/* warp starfield: accelerates as the hero scrolls away, launching into chapter 02 */}
+        <section ref={sectionRef} id="top" className="w-full min-h-[100dvh] lg:h-screen lg:min-h-[760px] relative overflow-hidden flex flex-col lg:flex-row items-center justify-center">
+            {/* page-wide starfield shows through; these keep the text side readable */}
             <div className="absolute inset-0 z-0">
-                <Starfield speed={0.25} count={900} scrollBoost />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-transparent lg:bg-gradient-to-r lg:from-black/70 lg:via-black/20" />
                 <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black to-transparent" />
             </div>
@@ -133,7 +146,8 @@ export function Hero() {
                             <SplineScene
                                 scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
                                 className="w-full h-full"
-                                onLoad={(app) => { app.setZoom(window.innerWidth >= 1024 ? ROBOT_DESKTOP_ZOOM : ROBOT_MOBILE_ZOOM); setRobotReady(true) }}
+                                onLoad={(app) => { robotApp.current = app; app.setZoom(window.innerWidth >= 1024 ? ROBOT_DESKTOP_ZOOM : ROBOT_MOBILE_ZOOM); setRobotReady(true); if (!heroVisible.current) app.stop() }}
+                                onError={() => setRobotReady(true)} // clears the loading text
                             />
                         </div>
                     )}

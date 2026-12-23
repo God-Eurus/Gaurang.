@@ -174,3 +174,17 @@
   from { transform: rotate(var(--walk-from)); }
   to { transform: rotate(var(--walk-to)); }
 }
+
+@keyframes haze {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  33% { translate: 140px -50px; rotate: 8deg; }
+  66% { translate: -70px 30px; rotate: -5deg; }
+}
+
+/* walking alien */
+@keyframes swing {
+  0%, 100% { transform: rotate(var(--a)); }
+  50% { transform: rotate(calc(var(--a) * -1)); }
+}
+@keyframes bob { 50% { transform: translateY(-0.8px); } }
+@keyframes blink { 50% { opacity: 0.4; } }

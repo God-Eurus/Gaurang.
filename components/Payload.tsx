@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Reveal } from '@/components/ui/reveal'
 import { Code2, Palette, ShoppingBag } from 'lucide-react'
 import { stack } from '@/lib/projects'
 import { cn } from '@/lib/utils'
@@ -32,9 +33,11 @@ export function Payload() {
             <div className="max-w-6xl mx-auto px-5 sm:px-8 grid gap-16 lg:grid-cols-2 lg:gap-20 items-center">
                 <div>
                     <p className="mb-4 text-[10px] uppercase tracking-[0.35em] font-mono text-zinc-500">Chapter 03 · Payload</p>
-                    <h2 className="text-4xl md:text-6xl font-bold tracking-tighter uppercase text-transparent bg-clip-text bg-linear-to-b from-white to-white/40">
-                        What&apos;s on board
-                    </h2>
+                    <Reveal>
+                        <h2 className="text-4xl md:text-6xl font-bold tracking-tighter uppercase text-transparent bg-clip-text bg-linear-to-b from-white to-white/40">
+                            What&apos;s on board
+                        </h2>
+                    </Reveal>
                     <p className="mt-5 max-w-md text-zinc-400 leading-relaxed">
                         The kit every mission in this portfolio was built with. Point at a capability to see what powers it.
                     </p>

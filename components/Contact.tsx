@@ -1,7 +1,8 @@
 'use client'
 
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { Reveal } from '@/components/ui/reveal'
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { Magnetic } from '@/components/ui/magnetic'
 import { Send } from 'lucide-react'
 import { SOCIALS, external } from '@/lib/socials'
@@ -9,18 +10,13 @@ import { useForm, ValidationError } from '@formspree/react'
 
 // little alien strolling over the horizon; legs swing from the hips, body bobs each step
 function Alien({ walking }: { walking: boolean }) {
-    const step = { duration: 0.5, repeat: Infinity, ease: "easeInOut" } as const
+    const swing = (deg: number, origin: string) => ({ transformOrigin: origin, "--a": `${deg}deg`, animation: walking ? "swing 0.5s ease-in-out infinite" : undefined }) as React.CSSProperties
     return (
         <svg width="26" height="34" viewBox="0 0 24 32" className="overflow-visible drop-shadow-[0_0_6px_rgba(230,240,255,0.35)]">
-            <motion.g animate={walking ? { y: [0, -0.8, 0] } : undefined} transition={{ ...step, duration: 0.25 }}>
+            <g style={{ animation: walking ? "bob 0.25s ease-in-out infinite" : undefined }}>
                 {/* antenna with a glowing tip */}
                 <line x1="12" y1="6" x2="13.5" y2="1.5" stroke="#d4d4d8" strokeWidth="0.8" strokeLinecap="round" />
-                <motion.circle
-                    cx="13.5" cy="1.5" r="1.2" fill="#fff"
-                    animate={walking ? { opacity: [1, 0.4, 1] } : undefined}
-                    transition={{ duration: 1.2, repeat: Infinity }}
-                    style={{ filter: "drop-shadow(0 0 2px #fff)" }}
-                />
+                <circle cx="13.5" cy="1.5" r="1.2" fill="#fff" style={{ filter: "drop-shadow(0 0 2px #fff)", animation: walking ? "blink 1.2s ease-in-out infinite" : undefined }} />
                 {/* head, eyes looking ahead (to the right) */}
                 <ellipse cx="12" cy="10" rx="6" ry="5" fill="#d4d4d8" />
                 <ellipse cx="11" cy="10.3" rx="1.5" ry="2" fill="#09090b" />
@@ -29,28 +25,12 @@ function Alien({ walking }: { walking: boolean }) {
                 <circle cx="15.5" cy="9.6" r="0.45" fill="#fff" />
                 {/* body and arms */}
                 <rect x="8.5" y="14.5" width="7" height="8.5" rx="3" fill="#a1a1aa" />
-                <motion.line
-                    x1="9" y1="16.5" x2="6.5" y2="21" stroke="#a1a1aa" strokeWidth="1.4" strokeLinecap="round"
-                    style={{ transformOrigin: "9px 16.5px" }}
-                    animate={walking ? { rotate: [-25, 25, -25] } : undefined} transition={step}
-                />
-                <motion.line
-                    x1="15" y1="16.5" x2="17.5" y2="21" stroke="#a1a1aa" strokeWidth="1.4" strokeLinecap="round"
-                    style={{ transformOrigin: "15px 16.5px" }}
-                    animate={walking ? { rotate: [25, -25, 25] } : undefined} transition={step}
-                />
-            </motion.g>
+                <line x1="9" y1="16.5" x2="6.5" y2="21" stroke="#a1a1aa" strokeWidth="1.4" strokeLinecap="round" style={swing(-25, "9px 16.5px")} />
+                <line x1="15" y1="16.5" x2="17.5" y2="21" stroke="#a1a1aa" strokeWidth="1.4" strokeLinecap="round" style={swing(25, "15px 16.5px")} />
+            </g>
             {/* legs */}
-            <motion.line
-                x1="10.5" y1="22.5" x2="10.5" y2="31" stroke="#a1a1aa" strokeWidth="1.6" strokeLinecap="round"
-                style={{ transformOrigin: "10.5px 22.5px" }}
-                animate={walking ? { rotate: [28, -28, 28] } : undefined} transition={step}
-            />
-            <motion.line
-                x1="13.5" y1="22.5" x2="13.5" y2="31" stroke="#a1a1aa" strokeWidth="1.6" strokeLinecap="round"
-                style={{ transformOrigin: "13.5px 22.5px" }}
-                animate={walking ? { rotate: [-28, 28, -28] } : undefined} transition={step}
-            />
+            <line x1="10.5" y1="22.5" x2="10.5" y2="31" stroke="#a1a1aa" strokeWidth="1.6" strokeLinecap="round" style={swing(28, "10.5px 22.5px")} />
+            <line x1="13.5" y1="22.5" x2="13.5" y2="31" stroke="#a1a1aa" strokeWidth="1.6" strokeLinecap="round" style={swing(-28, "13.5px 22.5px")} />
         </svg>
     )
 }
@@ -65,6 +45,7 @@ export function Contact() {
     const rise = useTransform(scrollYProgress, [0, 1], [220, 0])
     const sun = useTransform(scrollYProgress, [0.3, 1], [0, 1])
     const reduceMotion = useReducedMotion()
+    const inView = useInView(sectionRef)
 
     return (
         <section ref={sectionRef} className="w-full pt-24 md:pt-32 pb-72 md:pb-80 relative overflow-hidden">
@@ -80,7 +61,7 @@ export function Contact() {
                         The planet is much wider on phones, so the visible arc is smaller there: walk ±15° instead of ±34°. */}
                     <div className="absolute inset-0 animate-[alien-walk_30s_linear_infinite] md:animate-[alien-walk_45s_linear_infinite] [--walk-from:-15deg] [--walk-to:15deg] md:[--walk-from:-34deg] md:[--walk-to:34deg] motion-reduce:animate-none motion-reduce:-rotate-6">
                         <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-full">
-                            <Alien walking={!reduceMotion} />
+                            <Alien walking={inView && !reduceMotion} />
                         </div>
                     </div>
                 </div>
@@ -101,9 +82,11 @@ export function Contact() {
                         <p className="mb-4 text-[10px] uppercase tracking-[0.35em] font-mono text-zinc-500">
                             Chapter 06 · Home
                         </p>
-                        <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 mb-6 leading-tight">
-                            Your idea is next.<br />Let&apos;s bring it home.
-                        </h2>
+                        <Reveal>
+                            <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 mb-6 leading-tight">
+                                Your idea is next.<br />Let&apos;s bring it home.
+                            </h2>
+                        </Reveal>
                         <p className="text-neutral-400 text-lg md:text-xl max-w-lg mb-12">
                             Everything in orbit started as a message like yours. Tell me what you&apos;re building, or just say hi.
                         </p>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
+import { Reveal } from '@/components/ui/reveal'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Rocket } from 'lucide-react'
 
@@ -29,9 +30,11 @@ export function FlightPlan() {
                     className="mb-10 md:mb-24 text-center"
                 >
                     <p className="mb-4 text-[10px] uppercase tracking-[0.35em] font-mono text-zinc-500">Chapter 05 · Flight plan</p>
-                    <h2 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tighter uppercase text-transparent bg-clip-text bg-linear-to-b from-white to-white/40">
-                        How a mission runs
-                    </h2>
+                    <Reveal>
+                        <h2 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tighter uppercase text-transparent bg-clip-text bg-linear-to-b from-white to-white/40">
+                            How a mission runs
+                        </h2>
+                    </Reveal>
                     <p className="mt-3 md:mt-5 mx-auto max-w-md text-sm md:text-base text-zinc-400 leading-relaxed">From first message to lift-off, four stages and no surprises.</p>
                 </motion.div>
 

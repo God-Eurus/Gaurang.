@@ -36,7 +36,7 @@ export default function RootLayout({
         <SmoothScroll />
         {/* page-wide space: continuous behind every chapter, warps while scrolling fast */}
         <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-          <Starfield speed={0.02} count={500} velocityBoost />
+          <Starfield speed={0.02} count={500} velocityBoost shootingStars />
         </div>
         <ArcCursor />
         {children}

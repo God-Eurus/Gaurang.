@@ -44,7 +44,7 @@ export function SaberBattle({ className }: { className?: string }) {
         const B = make("#71717a", "#a1a1aa", "#f87171")
 
         const resize = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2)
+            const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 768 ? 1 : 1.5) // soft glows don't need retina density
             const first = w === 0
             w = canvas.clientWidth; h = canvas.clientHeight
             canvas.width = w * dpr; canvas.height = h * dpr
